@@ -33,10 +33,11 @@ const documentoSorteo = doc(db, "sorteos", "fiesta-colores");
 
 const colores = window.COLORES_RULETA;
 if (!Array.isArray(colores) || colores.length !== 14) {
-    throw new Error("No se cargaron correctamente los 20 colores.");
+    throw new Error("No se cargaron correctamente los colores de la ruleta.");
 }
 
 let participantesActuales = [];
+let coloresDisponiblesActuales = [...colores];
 let participantesPendientes = null;
 let girando = false;
 let anguloActual = 0;
@@ -89,8 +90,29 @@ function numeroAleatorio(maximo) {
     return numero[0] % maximo;
 }
 
+function obtenerColoresDisponibles(participantes) {
+    const gajosUsados = new Set(participantes.map(p => p.segmentoId));
+    return colores.filter(c => !gajosUsados.has(c.id));
+}
+
+function redibujarRuletaSinSalto(lista) {
+    // Evita que al cambiar la cantidad de gajos el giro anterior desfase la flecha
+    const prevTransition = wheel.style.transition;
+    wheel.style.transition = "none";
+    anguloActual = 0;
+    wheel.style.transform = "rotate(0deg)";
+    if (typeof dibujarRuleta === "function") {
+        dibujarRuleta(lista);
+    }
+    void wheel.offsetWidth;
+    wheel.style.transition = prevTransition;
+}
+
 function actualizarLista(participantes) {
     participantesActuales = participantes;
+    coloresDisponiblesActuales = obtenerColoresDisponibles(participantes);
+    redibujarRuletaSinSalto(coloresDisponiblesActuales);
+
     participantsList.innerHTML = "";
 
     const total = participantes.length;
@@ -128,7 +150,7 @@ function actualizarLista(participantes) {
     botonGirar.disabled =
         !usuarioAutenticado ||
         girando ||
-        total >= colores.length;
+        coloresDisponiblesActuales.length === 0;
 }
 
 function leerLocal() {
@@ -153,15 +175,10 @@ function asignarColorEnLista(participantes, nombre) {
     if (participantes.some(p => p.nombre.trim().toLocaleLowerCase("es") === nombreNormalizado)) {
         throw new Error("Ese nombre ya está registrado.");
     }
-    if (participantes.length >= colores.length) {
-        throw new Error("Ya se asignaron los 20 lugares.");
-    }
 
-    const gajosUsados = participantes.map(p => p.segmentoId);
-    const disponibles = colores.filter(c => !gajosUsados.includes(c.id));
-
+    const disponibles = obtenerColoresDisponibles(participantes);
     if (disponibles.length === 0) {
-        throw new Error("No quedan espacios disponibles.");
+        throw new Error("Ya se asignaron todos los colores.");
     }
 
     const elegido = disponibles[numeroAleatorio(disponibles.length)];
@@ -185,7 +202,6 @@ function escucharSorteo() {
                 ? snapshot.data().participantes
                 : [];
 
-            // No revelar el resultado mientras la ruleta está girando
             if (girando) {
                 participantesPendientes = participantes;
                 return;
@@ -193,7 +209,7 @@ function escucharSorteo() {
 
             actualizarLista(participantes);
 
-            if (participantesActuales.length >= colores.length) {
+            if (coloresDisponiblesActuales.length === 0) {
                 mostrarEstado("Todos los colores han sido asignados.", "success");
             }
         },
@@ -231,9 +247,9 @@ async function guardarParticipante(nombre) {
     return resultadoTransaccion.persona;
 }
 
-function girarAnimacion(indice) {
+function girarAnimacion(indice, totalSegmentos) {
     return new Promise(resolve => {
-        const anguloPorColor = 360 / colores.length;
+        const anguloPorColor = 360 / totalSegmentos;
         const destino = (360 - (indice + 0.5) * anguloPorColor) % 360;
         const rotacionActual = anguloActual % 360;
         const ajuste = (destino - rotacionActual + 360) % 360;
@@ -269,7 +285,7 @@ formulario.addEventListener("submit", async evento => {
         return;
     }
 
-    if (participantesActuales.length >= colores.length) {
+    if (coloresDisponiblesActuales.length === 0) {
         mostrarEstado("Todos los colores ya fueron asignados.", "error");
         return;
     }
@@ -283,14 +299,16 @@ formulario.addEventListener("submit", async evento => {
     mostrarEstado("Registrando participante...", "loading");
 
     try {
+        // Guardamos la ruleta visible antes de la transacción para que la animación coincida con los gajos en pantalla
+        const ruletaAntesDelGiro = [...coloresDisponiblesActuales];
         const persona = await guardarParticipante(nombre);
-        const indice = colores.findIndex(color => color.id === persona.segmentoId);
+        const indice = ruletaAntesDelGiro.findIndex(color => color.id === persona.segmentoId);
         if (indice < 0) {
-            throw new Error("No se encontró el segmento del color.");
+            throw new Error("No se encontró el segmento del color en la ruleta actual.");
         }
 
         mostrarEstado("¡La ruleta está girando!", "loading");
-        await girarAnimacion(indice);
+        await girarAnimacion(indice, ruletaAntesDelGiro.length);
 
         girando = false;
         if (participantesPendientes) {
@@ -315,7 +333,7 @@ formulario.addEventListener("submit", async evento => {
         inputNombre.disabled = false;
         botonGirar.disabled =
             !usuarioAutenticado ||
-            participantesActuales.length >= colores.length;
+            coloresDisponiblesActuales.length === 0;
     }
 });
 
@@ -325,8 +343,8 @@ nextButton.addEventListener("click", () => {
     inputNombre.disabled = false;
     inputNombre.focus();
 
-    if (participantesActuales.length >= colores.length) {
-        mostrarEstado("El sorteo ya completó los 20 lugares.", "success");
+    if (coloresDisponiblesActuales.length === 0) {
+        mostrarEstado("El sorteo ya completó todos los colores.", "success");
         botonGirar.disabled = true;
     } else {
         mostrarEstado("Escribe el nombre del siguiente participante.");
@@ -343,9 +361,9 @@ async function iniciarAplicacion() {
         usuarioAutenticado = true;
         modoLocal = false;
 
-        mostrarEstado(" Puedes comenzar a girar.", "success");
+        mostrarEstado("Puedes comenzar a girar.", "success");
         escucharSorteo();
-        botonGirar.disabled = participantesActuales.length >= colores.length;
+        botonGirar.disabled = coloresDisponiblesActuales.length === 0;
     } catch (error) {
         console.error("Error de conexión con Firebase:", error);
         modoLocal = true;
