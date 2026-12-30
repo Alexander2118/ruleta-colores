@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#180d2e">
+
+    <title>Ruleta Familiar de Colores</title>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div class="bg-lights" aria-hidden="true"></div>
+
+    <main class="container">
+
+        <header class="header">
+            <div class="header-icon">🎡</div>
+
+            <h1>Ruleta de Colores</h1>
+
+            <p>¡Descubre qué color te corresponde!</p>
+        </header>
+
+        <section class="game-section">
+
+            <div class="wheel-container">
+
+                <div class="pointer"></div>
+
+                <div
+                    class="wheel"
+                    id="wheel"
+                    aria-label="Ruleta de 20 colores"
+                >
+                    <div class="wheel-center">
+                        <span>GIRA</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <form id="participant-form">
+
+                <label for="participant-name">
+                    Escribe tu nombre:
+                </label>
+
+                <input
+                    type="text"
+                    id="participant-name"
+                    placeholder="Nombre del participante"
+                    maxlength="40"
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    id="spin-button"
+                    disabled
+                >
+                    🎯 GIRAR RULETA
+                </button>
+
+            </form>
+
+            <div
+                id="status"
+                class="status status-loading"
+                role="status"
+                aria-live="polite"
+            >
+                Cargando aplicación...
+            </div>
+
+            <section
+                id="result"
+                class="result hidden"
+                aria-live="polite"
+            >
+
+                <div class="result-icon">🎉</div>
+
+                <h2>¡Tu color es!</h2>
+
+                <p id="result-name" class="result-name"></p>
+
+                <div
+                    id="result-color"
+                    class="result-color"
+                ></div>
+
+                <button
+                    type="button"
+                    id="next-button"
+                >
+                    Finalizar
+                </button>
+
+            </section>
+
+        </section>
+
+        <section class="participants-section">
+
+            <div class="section-heading">
+                <h2>Participantes registrados</h2>
+
+                <span id="counter" class="counter">
+                    0 de 20
+                </span>
+            </div>
+
+            <div class="progress-container">
+                <div
+                    id="progress-bar"
+                    class="progress-bar"
+                ></div>
+            </div>
+
+            <div
+                id="participants-list"
+                class="participants-list"
+            >
+                <p class="empty">
+                    Todavía no hay participantes.
+                </p>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            <p>Ruleta Familiar · Sorteo de colores</p>
+        </footer>
+
+    </main>
+
+    <!-- Primero se dibuja la ruleta -->
+    <script src="ruleta.js"></script>
+
+    <!-- Después se conecta Firebase -->
+    <script type="module" src="app.js"></script>
+
+</body>
+</html>
