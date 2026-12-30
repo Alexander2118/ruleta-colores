@@ -17,14 +17,21 @@ window.COLORES_RULETA = [
     { id: 14, nombre: "Guinda",   hex: "#6D1B2B", texto: "#FFFFFF" }
 ];
 
-function dibujarRuleta() {
+function dibujarRuleta(listaColores = window.COLORES_RULETA) {
     const wheel = document.getElementById("wheel");
     if (!wheel) return;
 
-    const colores = window.COLORES_RULETA;
+    const colores = Array.isArray(listaColores) ? listaColores : [];
     const cantidad = colores.length;
-    const angulo = 360 / cantidad;
 
+    wheel.querySelectorAll(".wheel-label").forEach(etiqueta => etiqueta.remove());
+
+    if (cantidad === 0) {
+        wheel.style.background = "#2b2b2b";
+        return;
+    }
+
+    const angulo = 360 / cantidad;
     const segmentos = colores.map((color, indice) => {
         const inicio = indice * angulo;
         const fin = (indice + 1) * angulo;
@@ -32,7 +39,6 @@ function dibujarRuleta() {
     });
 
     wheel.style.background = `conic-gradient(${segmentos.join(", ")})`;
-    wheel.querySelectorAll(".wheel-label").forEach(etiqueta => etiqueta.remove());
 
     colores.forEach((color, indice) => {
         const etiqueta = document.createElement("div");
