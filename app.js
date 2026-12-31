@@ -32,8 +32,8 @@ const auth = getAuth(app);
 const documentoSorteo = doc(db, "sorteos", "fiesta-colores");
 
 const colores = window.COLORES_RULETA;
-if (!Array.isArray(colores) || colores.length !== 14) {
-    throw new Error("No se cargaron correctamente los colores de la ruleta.");
+if (!Array.isArray(colores) || colores.length !== 11) {
+    throw new Error("No se cargaron correctamente los 11 colores de la ruleta.");
 }
 
 let participantesActuales = [];
@@ -96,7 +96,6 @@ function obtenerColoresDisponibles(participantes) {
 }
 
 function redibujarRuletaSinSalto(lista) {
-    // Evita que al cambiar la cantidad de gajos el giro anterior desfase la flecha
     const prevTransition = wheel.style.transition;
     wheel.style.transition = "none";
     anguloActual = 0;
@@ -178,7 +177,7 @@ function asignarColorEnLista(participantes, nombre) {
 
     const disponibles = obtenerColoresDisponibles(participantes);
     if (disponibles.length === 0) {
-        throw new Error("Ya se asignaron todos los colores.");
+        throw new Error("Ya se asignaron los 11 colores.");
     }
 
     const elegido = disponibles[numeroAleatorio(disponibles.length)];
@@ -299,7 +298,6 @@ formulario.addEventListener("submit", async evento => {
     mostrarEstado("Registrando participante...", "loading");
 
     try {
-        // Guardamos la ruleta visible antes de la transacción para que la animación coincida con los gajos en pantalla
         const ruletaAntesDelGiro = [...coloresDisponiblesActuales];
         const persona = await guardarParticipante(nombre);
         const indice = ruletaAntesDelGiro.findIndex(color => color.id === persona.segmentoId);
@@ -344,7 +342,7 @@ nextButton.addEventListener("click", () => {
     inputNombre.focus();
 
     if (coloresDisponiblesActuales.length === 0) {
-        mostrarEstado("El sorteo ya completó todos los colores.", "success");
+        mostrarEstado("El sorteo ya completó los 11 lugares.", "success");
         botonGirar.disabled = true;
     } else {
         mostrarEstado("Escribe el nombre del siguiente participante.");
