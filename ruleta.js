@@ -11,10 +11,7 @@ window.COLORES_RULETA = [
     { id: 7,  nombre: "Marrón",   hex: "#6D4C41", texto: "#FFFFFF" },
     { id: 8,  nombre: "Negro",    hex: "#212121", texto: "#FFFFFF" },
     { id: 9,  nombre: "Blanco",   hex: "#FFFFFF", texto: "#222222" },
-    { id: 10, nombre: "Gris",     hex: "#9E9E9E", texto: "#222222" },
-    { id: 11, nombre: "Celeste",  hex: "#4FC3F7", texto: "#222222" },
-    { id: 13, nombre: "Dorado",   hex: "#D4AF37", texto: "#222222" },
-    { id: 14, nombre: "Guinda",   hex: "#6D1B2B", texto: "#FFFFFF" }
+    { id: 11, nombre: "Celeste",  hex: "#4FC3F7", texto: "#222222" }
 ];
 
 function dibujarRuleta(listaColores = window.COLORES_RULETA) {
